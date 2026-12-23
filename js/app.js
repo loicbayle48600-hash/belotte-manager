@@ -47,8 +47,10 @@ const DEFAULT_SETTINGS = {
   pin: '', // vide = Réglages non protégés
   ecran: 'auto', // veille : 'auto' (éveillé pendant un refroidissement), 'toujours', 'normal'
   // Synchronisation du menu depuis GitHub : l'appli vérifie une fois par jour
-  // si le fichier a changé et réimporte automatiquement.
-  menuUrl: 'https://raw.githubusercontent.com/loicbayle48600-hash/belotte-manager/claude/haccp-android-tablet-app-sk7oa1/menus/menu-2026-ehpad-fam.xlsx',
+  // si le fichier a changé et réimporte automatiquement. Le fichier porte un
+  // nom SANS année : chaque année, on remplace simplement son contenu dans le
+  // dépôt et les tablettes suivent, sans rien changer dans l'application.
+  menuUrl: 'https://raw.githubusercontent.com/loicbayle48600-hash/belotte-manager/claude/haccp-android-tablet-app-sk7oa1/menus/menu-ehpad-fam.xlsx',
   menuAutoSync: true,
   equipements: [
     { id: 'e1', name: 'Chambre froide négative', ...NEG },
@@ -190,6 +192,12 @@ async function loadSettings() {
       SETTINGS.cleaningTasks = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.cleaningTasks)); dirty = true;
     }
     if (saved.etablissement === 'Cuisine EHPAD / FAM') { SETTINGS.etablissement = DEFAULT_SETTINGS.etablissement; dirty = true; }
+    // Le fichier des menus porte désormais un nom sans année (remplacé chaque
+    // année dans le dépôt). On ne migre que les anciennes adresses PAR DÉFAUT
+    // (menu-20xx du dépôt) : une adresse personnalisée n'est pas touchée.
+    if (saved.menuUrl && /\/belotte-manager\/.*\/menus\/menu-20\d\d-ehpad-fam\.xlsx$/.test(saved.menuUrl)) {
+      SETTINGS.menuUrl = DEFAULT_SETTINGS.menuUrl; dirty = true;
+    }
     if (dirty) await DB.setSetting('config', SETTINGS);
   }
   document.getElementById('etab-name').textContent = SETTINGS.etablissement;
